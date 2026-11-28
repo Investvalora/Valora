@@ -55,3 +55,13 @@ it.each([false, true])('bloqueia nova submissão e informa espera no formulário
   await userEvent.keyboard('{Enter}')
   expect(authService.login).toHaveBeenCalledTimes(1)
 })
+
+it('oferece reenvio de confirmação também no login mobile', async () => {
+  vi.mocked(authService.login).mockRejectedValue(new Error('Email not confirmed'))
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><MobileLoginForm /></MemoryRouter></QueryClientProvider>)
+  await userEvent.type(screen.getByLabelText('Email'), 'pendente@valora.test')
+  await userEvent.type(screen.getByLabelText('Senha'), 'MinhaSenha!82')
+  await userEvent.click(screen.getByRole('button', { name: /^Entrar$/ }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Confirme seu email')
+  expect(screen.getByRole('button', { name: 'Reenviar email de confirmação' })).toBeEnabled()
+})

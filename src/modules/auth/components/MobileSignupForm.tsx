@@ -3,7 +3,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check } from 'lucide-react'
+import { Check, Eye, EyeOff } from 'lucide-react'
+import { ResendConfirmation } from './ResendConfirmation'
 import { signupSchema, type SignupSchema } from '../schemas/signupSchema'
 import { PASSWORD_HELP } from '../schemas/passwordSchema'
 import { authService } from '../services/authService'
@@ -24,6 +25,8 @@ export function MobileSignupForm() {
   const [errorMessage, setErrorMessage] = useState('')
   const [existingEmail, setExistingEmail] = useState(false)
   const [confirmationEmail, setConfirmationEmail] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmation, setShowConfirmation] = useState(false)
 
   const { register, handleSubmit, formState: { errors } } =
     useForm<SignupSchema>({ resolver: zodResolver(signupSchema) })
@@ -79,6 +82,7 @@ export function MobileSignupForm() {
           >
             Voltar para login
           </Link>
+          <ResendConfirmation email={confirmationEmail} />
         </div>
       ) : (
         <>
@@ -140,32 +144,54 @@ export function MobileSignupForm() {
 
             {/* Senha */}
             <div>
-              <input
-                id="m-password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Senha (mín. 8 caracteres)"
-                aria-label="Senha"
-                aria-invalid={!!errors.password}
-                {...register('password')}
-                className={mobileInput}
-              />
+              <div className="relative">
+                <input
+                  id="m-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  placeholder="Senha (mín. 8 caracteres)"
+                  aria-label="Senha"
+                  aria-invalid={!!errors.password}
+                  {...register('password')}
+                  className={`${mobileInput} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  aria-pressed={showPassword}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-white/35 hover:text-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60a5fa]"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              </div>
               <p className="mt-1.5 px-1 text-[12px] text-white/35">{PASSWORD_HELP}</p>
               {errors.password && <p className={mobileFieldError}>{errors.password.message}</p>}
             </div>
 
             {/* Confirmar senha */}
             <div>
-              <input
-                id="m-confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Confirmar senha"
-                aria-label="Confirmar senha"
-                aria-invalid={!!errors.confirmPassword}
-                {...register('confirmPassword')}
-                className={mobileInput}
-              />
+              <div className="relative">
+                <input
+                  id="m-confirmPassword"
+                  type={showConfirmation ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  placeholder="Confirmar senha"
+                  aria-label="Confirmar senha"
+                  aria-invalid={!!errors.confirmPassword}
+                  {...register('confirmPassword')}
+                  className={`${mobileInput} pr-12`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmation((value) => !value)}
+                  aria-label={showConfirmation ? 'Ocultar confirmação de senha' : 'Mostrar confirmação de senha'}
+                  aria-pressed={showConfirmation}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-white/35 hover:text-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#60a5fa]"
+                >
+                  {showConfirmation ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                </button>
+              </div>
               {errors.confirmPassword && <p className={mobileFieldError}>{errors.confirmPassword.message}</p>}
             </div>
 

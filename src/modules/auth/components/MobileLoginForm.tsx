@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
+import { ResendConfirmation } from './ResendConfirmation'
 import { loginSchema, type LoginSchema } from '../schemas/loginSchema'
 import { authService } from '../services/authService'
 import { useAuthStore } from '../store'
@@ -26,6 +27,7 @@ export function MobileLoginForm() {
   const setUser = useAuthStore((s) => s.setUser)
   const setSession = useAuthStore((s) => s.setSession)
   const [errorMessage, setErrorMessage] = useState('')
+  const [pendingEmail, setPendingEmail] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
   const callbackError =
@@ -55,12 +57,13 @@ export function MobileLoginForm() {
       setSession(data.session)
       navigate('/inicio')
     },
-    onError: (error: Error) => {
+    onError: (error: Error, variables) => {
       const msg = error.message?.toLowerCase() ?? ''
       if (msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
         setErrorMessage('Email ou senha incorretos')
       } else if (msg.includes('email not confirmed')) {
         setErrorMessage('Confirme seu email antes de entrar.')
+        setPendingEmail(variables.email)
       } else {
         setErrorMessage('Email ou senha incorretos')
       }
@@ -82,7 +85,7 @@ export function MobileLoginForm() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit((d) => { setErrorMessage(''); if (!cooldown && !isPending) loginMutation.mutate(d) })} className="auth-form-enter flex flex-col gap-3.5" noValidate>
+      <form onSubmit={handleSubmit((d) => { setErrorMessage(''); setPendingEmail(''); if (!cooldown && !isPending) loginMutation.mutate(d) })} className="auth-form-enter flex flex-col gap-3.5" noValidate>
         {/* Email */}
         <div>
           <input
@@ -133,6 +136,7 @@ export function MobileLoginForm() {
         {(errorMessage || oauthMessage) && (
           <p role="alert" className={mobileErrorBox}>{errorMessage || oauthMessage}</p>
         )}
+        {pendingEmail && <ResendConfirmation key={pendingEmail} email={pendingEmail} />}
 
         {cooldown > 0 && <p role="status" className="text-sm text-amber-300">Muitas tentativas. Aguarde {cooldown}s antes de tentar novamente.</p>}
         {/* Entrar */}

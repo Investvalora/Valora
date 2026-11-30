@@ -122,7 +122,6 @@ export function InicioPage() {
       </div>}
       </div>
 
-      <div className="flex justify-end md:hidden"><UpdateStatusCard /></div>
       {!isMobile && <ReturnPeriodNotice endDate={dashboard.returnEndDate} />}
       <ReturnHistoryNotice incomplete={dashboard.historyIncomplete} issues={dashboard.historyIssues} onRetry={dashboard.refetch} />
       {dashboard.isLoading && <LoadingState label="Carregando dados da carteira…" />}
@@ -192,6 +191,7 @@ export function InicioPage() {
         dashboard={dashboard}
         alertCount={alertCount}
         onAddTransaction={() => setIsQuickTransactionOpen(true)}
+        headerStatus={<UpdateStatusCard />}
       >
         {content}
       </MobileCarteiraHome>

@@ -131,11 +131,13 @@ export function MobileCarteiraHome({
   onAddTransaction,
   alertCount = 0,
   children,
+  headerStatus,
 }: {
   dashboard: DashboardData
   onAddTransaction: () => void
   alertCount?: number
   children?: ReactNode
+  headerStatus?: ReactNode
 }) {
   const { user } = useAuth()
   const { wallets, selectedWallet, selectWallet, isLoading, isError, refetch } = useWallets()
@@ -305,7 +307,7 @@ export function MobileCarteiraHome({
           className="absolute right-0 top-20 z-30 h-40 w-24 touch-pan-y rounded-l-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         />
       )}
-      <div className="relative z-20 mx-auto w-full max-w-md px-4 pt-6">
+      <div className="relative z-40 mx-auto w-full max-w-md px-4 pt-6">
         <header className="flex items-center justify-between">
           <Link
             to="/conta"
@@ -314,6 +316,7 @@ export function MobileCarteiraHome({
           >
             {initial}
           </Link>
+          {!showWallets && headerStatus && <div className="ml-auto mr-2 min-w-0">{headerStatus}</div>}
           <div className="wallet-header-morph wallet-action-button relative h-11 shrink-0 overflow-visible rounded-full" style={{ width: `${(children ? 44 : 144) + ((children ? 128 - 44 : 128 - 144) * revealProgress)}px`, transitionDuration: isDragging ? '0ms' : undefined }}>
             <div
               aria-hidden={showWallets}

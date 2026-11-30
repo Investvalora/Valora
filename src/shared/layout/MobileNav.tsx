@@ -70,6 +70,7 @@ export function MobileNav({ alertCount, onNovoLancamento }: MobileNavProps) {
             <NavLink
               key={item.path}
               to={item.path}
+              data-tour={item.path === '/ativos' ? 'nav-assets' : undefined}
               className={({ isActive }) =>
                 `flex min-w-0 flex-col items-center justify-center gap-[3px] pb-2 pt-1 text-[10px] font-normal leading-none transition-colors ${
                   isActive ? 'text-white' : 'text-[#666]'
@@ -99,6 +100,7 @@ export function MobileNav({ alertCount, onNovoLancamento }: MobileNavProps) {
             <NavLink
               key={item.path}
               to={item.path}
+              data-tour={item.path === '/desempenho' ? 'nav-performance' : undefined}
               className={({ isActive }) =>
                 `relative flex min-w-0 flex-col items-center justify-center gap-[3px] pb-2 pt-1 text-[10px] font-normal leading-none transition-colors ${
                   isActive ? 'text-white' : 'text-[#666]'

@@ -13,8 +13,10 @@ import { MobileNav } from './MobileNav'
 import { ViewportProbe } from '../components/ViewportProbe'
 import { useSidebarPreference } from '../stores/useSidebarPreference'
 import { usePriceTargetMonitor } from '../../modules/alerts/hooks/usePriceTargetMonitor'
+import { useFirstAccessTour } from '../../modules/onboarding/useFirstAccessTour'
 
 export function AppShellNovo() {
+  const tour = useFirstAccessTour()
   const alertMonitor = usePriceTargetMonitor()
   const { data: alertCount = 0 } = useNewAlertsCount()
   const { user } = useAuth()
@@ -55,7 +57,7 @@ export function AppShellNovo() {
         </main>
       </div>
 
-      <PushNotificationsPrompt />
+      {!tour.active && <PushNotificationsPrompt />}
 
       <MobileNav alertCount={alertCount} onNovoLancamento={() => setLancamentoOpen(true)} />
       <ViewportProbe />

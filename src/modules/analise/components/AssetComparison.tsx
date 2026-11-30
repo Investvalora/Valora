@@ -81,7 +81,7 @@ export function AssetComparison({
   const atLimit = selected.length >= 4;
 
   return (
-    <section className="min-w-0 space-y-5">
+    <section data-tour="asset-comparison" className="min-w-0 space-y-5">
       <header>
         {!embedded && (
           <h2 className="text-lg font-semibold text-white">Comparar ativos <InformationHelp topic="analysis" /></h2>

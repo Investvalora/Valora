@@ -13,6 +13,7 @@ import { walletPalette } from '../walletPalette'
 import { WalletEditorDialog } from './WalletEditorDialog'
 import { DeleteWalletDialog } from './DeleteWalletDialog'
 import { WalletsTotal } from './WalletsTotal'
+import { useFirstAccessTour } from '../../onboarding/useFirstAccessTour'
 
 const money = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -130,11 +131,13 @@ export function MobileCarteiraHome({
   onAddTransaction,
   alertCount = 0,
   children,
+  headerStatus,
 }: {
   dashboard: DashboardData
   onAddTransaction: () => void
   alertCount?: number
   children?: ReactNode
+  headerStatus?: ReactNode
 }) {
   const { user } = useAuth()
   const { wallets, selectedWallet, selectWallet, isLoading, isError, refetch } = useWallets()
@@ -151,6 +154,23 @@ export function MobileCarteiraHome({
   }))
   const swipeGesture = useRef<SwipeGesture | null>(null)
   const pageRef = useRef<HTMLElement | null>(null)
+  const tour = useFirstAccessTour()
+
+  // A apresentação usa a mesma transição lateral que o gesto de abrir carteiras.
+  useEffect(() => {
+    if (!tour.active) {
+      setShowWallets(false)
+      return
+    }
+    const scrollArea = pageRef.current?.closest('main')
+    if (tour.stepId !== 'wallets' && tour.stepId !== 'navigate-assets') {
+      setShowWallets(false)
+      return
+    }
+    scrollArea?.scrollTo?.({ top: 0, behavior: 'smooth' })
+    const timer = window.setTimeout(() => setShowWallets(true), 250)
+    return () => window.clearTimeout(timer)
+  }, [tour.active, tour.stepId])
 
   useEffect(() => {
     function updateViewportSize() {
@@ -281,12 +301,13 @@ export function MobileCarteiraHome({
           type="button"
           ref={swipeZoneRef}
           data-testid="wallet-swipe-zone"
+          data-tour="nav-wallets"
           aria-label="Abrir carteiras"
           onClick={() => setShowWallets(true)}
           className="absolute right-0 top-20 z-30 h-40 w-24 touch-pan-y rounded-l-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
         />
       )}
-      <div className="relative z-20 mx-auto w-full max-w-md px-4 pt-6">
+      <div className="relative z-40 mx-auto w-full max-w-md px-4 pt-6">
         <header className="flex items-center justify-between">
           <Link
             to="/conta"
@@ -295,6 +316,7 @@ export function MobileCarteiraHome({
           >
             {initial}
           </Link>
+          {!showWallets && headerStatus && <div className="ml-auto mr-2 min-w-0">{headerStatus}</div>}
           <div className="wallet-header-morph wallet-action-button relative h-11 shrink-0 overflow-visible rounded-full" style={{ width: `${(children ? 44 : 144) + ((children ? 128 - 44 : 128 - 144) * revealProgress)}px`, transitionDuration: isDragging ? '0ms' : undefined }}>
             <div
               aria-hidden={showWallets}
@@ -302,7 +324,7 @@ export function MobileCarteiraHome({
               className="wallet-header-action absolute inset-0 flex items-center justify-center"
               style={{ opacity: 1 - revealProgress, filter: `blur(${revealProgress * 6}px)`, transitionDuration: isDragging ? '0ms' : undefined }}
             >
-              {children ? <AlertBell count={alertCount} className="!bg-transparent" /> : (
+              {children ? <AlertBell count={alertCount} className="!bg-transparent" data-tour="nav-alerts" /> : (
                 <button type="button" onClick={onAddTransaction} className="h-11 w-full whitespace-nowrap rounded-full px-5 text-sm font-medium">
                   + Lançamento
                 </button>
@@ -315,6 +337,7 @@ export function MobileCarteiraHome({
               style={{ opacity: revealProgress, filter: `blur(${(1 - revealProgress) * 6}px)`, transitionDuration: isDragging ? '0ms' : undefined }}
             >
               <button
+                data-tour="wallet-create"
                 type="button"
                 onClick={() => openWalletForm(null)}
                 className="h-11 w-full whitespace-nowrap rounded-full px-4 text-sm font-medium"

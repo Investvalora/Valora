@@ -55,10 +55,11 @@ vi.mock('../../dashboard/hooks/useDashboard', () => ({
 }))
 vi.mock('../../../shared/hooks/useIsMobile', () => ({ useIsMobile: () => isMobile }))
 vi.mock('../../portfolio/components/MobileCarteiraHome', () => ({
-  MobileCarteiraHome: ({ dashboard, onAddTransaction, alertCount, children }: { dashboard: DashboardData; onAddTransaction: () => void; alertCount: number; children: ReactNode }) => (
+  MobileCarteiraHome: ({ dashboard, onAddTransaction, alertCount, children, headerStatus }: { dashboard: DashboardData; onAddTransaction: () => void; alertCount: number; children: ReactNode; headerStatus?: ReactNode }) => (
     <section>
       <h1>Carteiras mobile</h1>
       <AlertBell count={alertCount} />
+      {headerStatus}
       <p>Patrimônio mobile: {dashboard.totalPatrimonioBRL}</p>
       <button type="button" onClick={onAddTransaction}>+ Lançamento</button>
       {children}
@@ -95,6 +96,7 @@ describe('Início', () => {
     const { rerender } = render(<MemoryRouter><InicioPage /></MemoryRouter>)
 
     expect(screen.getByRole('heading', { name: 'Carteiras mobile' })).toBeInTheDocument()
+    expect(screen.getByText('Status dos dados')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Abrir alertas (12 novos)' })).toHaveAttribute('href', '/alertas')
     expect(screen.getByRole('link', { name: 'Abrir alertas (12 novos)' })).toHaveTextContent('9+')
     expect(screen.getByText('Patrimônio mobile: 4872')).toBeInTheDocument()

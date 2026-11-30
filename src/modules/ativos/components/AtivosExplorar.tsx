@@ -56,6 +56,7 @@ export function AtivosExplorar() {
 
   return (
     <section
+      data-tour="asset-explore"
       className="mx-auto max-w-7xl space-y-5"
       aria-label="Explorar ativos"
     >

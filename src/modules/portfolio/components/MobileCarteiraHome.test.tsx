@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DashboardData } from '../../dashboard/hooks/useDashboard'
 import type { Wallet } from '../services/walletService'
 import { MobileCarteiraHome } from './MobileCarteiraHome'
+import {
+  FirstAccessTourContext,
+  type FirstAccessTour,
+} from '../../onboarding/useFirstAccessTour'
 
 const selectWallet = vi.fn()
 const createWallet = vi.fn()
@@ -92,6 +96,35 @@ function giveSwipeZoneBounds(page: HTMLElement) {
 }
 
 describe('Carteira inicial no celular', () => {
+  it('abre a tela lateral real de carteiras durante o guia e retorna ao resumo ao voltar', async () => {
+    const tour: FirstAccessTour = {
+      active: true, stepId: 'wallets', ticker: 'PETR4',
+      start: vi.fn(), next: vi.fn(), back: vi.fn(), finish: vi.fn(),
+    }
+    const content = (value: FirstAccessTour) => (
+      <MemoryRouter>
+        <FirstAccessTourContext.Provider value={value}>
+          <MobileCarteiraHome dashboard={dashboard} onAddTransaction={vi.fn()}>
+            <p>Resumo do Início</p>
+          </MobileCarteiraHome>
+        </FirstAccessTourContext.Provider>
+      </MemoryRouter>
+    )
+    const view = render(content(tour))
+    await waitFor(() =>
+      expect(screen.getByTestId('wallet-slide-track').style.transform).toContain('-100%'),
+    )
+    expect(screen.getByRole('button', { name: '+ Carteira' })).toBeVisible()
+    expect(createWallet).not.toHaveBeenCalled()
+    view.rerender(content({ ...tour, stepId: 'navigate-assets' }))
+    expect(screen.getByTestId('wallet-slide-track').style.transform).toContain('-100%')
+    view.rerender(content({ ...tour, stepId: 'profit' }))
+    await waitFor(() =>
+      expect(screen.getByTestId('wallet-slide-track').style.transform).toContain('0%'),
+    )
+    expect(screen.getByText('Resumo do Início')).toBeVisible()
+  })
+
   afterEach(() => { vi.restoreAllMocks() })
 
   beforeEach(() => {

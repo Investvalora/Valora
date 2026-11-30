@@ -30,7 +30,7 @@ export function TopBar({
       <div className="hidden items-center gap-3 md:flex">
         {pathname === '/inicio' && <UpdateStatusCard />}
         {/* Sino */}
-        <AlertBell count={alertCount} />
+        <AlertBell count={alertCount} data-tour="nav-alerts" />
 
         {/* Novo lançamento */}
         <button

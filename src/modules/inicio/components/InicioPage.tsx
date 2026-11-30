@@ -56,7 +56,7 @@ export function InicioPage() {
   const content = (
     <div className="flex min-w-0 w-full flex-col gap-5 px-4 md:px-0 md:pt-2">
       {/* ── Saudação ── */}
-      <div className="pb-14 pt-5 md:py-8">
+      <div data-tour="home-intro" className="pb-14 pt-5 md:py-8">
         <div className="min-w-0">
           {/* Saudação: text-[26px] font-medium intencional — hierarquia visual de boas-vindas,
               maior e mais leve que os títulos de seção (text-[22px] font-semibold) das demais páginas */}
@@ -66,22 +66,24 @@ export function InicioPage() {
           <p className="mt-3 text-[14px] font-medium text-[#B8B8B8]">
             {hoje}
           </p>
-          {selectedWallet && (
-            <p className="mt-1.5 flex items-center gap-1.5 font-nunito text-[12px] font-semibold text-[#8F8F8F]">
+          <p data-tour="home-selected-wallet" className="mt-1.5 flex w-fit items-center gap-1.5 font-nunito text-[12px] font-semibold text-[#8F8F8F]">
+            {selectedWallet && (
               <span
                 className="inline-block h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: walletPalette[selectedWallet.color].color }}
               />
-              {selectedWallet.name}
-            </p>
-          )}
+            )}
+            {selectedWallet?.name ?? 'Nenhuma carteira selecionada'}
+          </p>
         </div>
       </div>
 
       {/* O resumo mobile prioriza os totais; os detalhes ficam disponíveis por toque. */}
+      <div data-tour="home-summary">
       {isMobile ? <MobileDashboardSummary key={selectedWallet?.id} dashboard={dashboard} /> : <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <KpiCard
           label="Patrimônio total"
+          tourTarget="home-balance"
           helpTopic="balance"
           value={money(dashboard.totalPatrimonioBRL)}
           icon={Wallet}
@@ -89,6 +91,7 @@ export function InicioPage() {
         />
         <KpiCard
           label="Lucro atual"
+          tourTarget="home-profit"
           value={money(dashboard.lucroTotalBRL)}
           valueColor={dashboard.lucroTotalBRL !== null && dashboard.lucroTotalBRL < 0 ? 'text-red-400' : 'text-nf-green'}
           icon={Coins}
@@ -117,8 +120,8 @@ export function InicioPage() {
           ]}
         />
       </div>}
+      </div>
 
-      <div className="flex justify-end md:hidden"><UpdateStatusCard /></div>
       {!isMobile && <ReturnPeriodNotice endDate={dashboard.returnEndDate} />}
       <ReturnHistoryNotice incomplete={dashboard.historyIncomplete} issues={dashboard.historyIssues} onRetry={dashboard.refetch} />
       {dashboard.isLoading && <LoadingState label="Carregando dados da carteira…" />}
@@ -150,7 +153,7 @@ export function InicioPage() {
         </PanelCard>
 
         {/* Alertas recentes */}
-        <AlertasRecentes />
+        <div data-tour="home-alerts"><AlertasRecentes /></div>
       </div>
 
       {/* ── Atalhos ── */}
@@ -188,6 +191,7 @@ export function InicioPage() {
         dashboard={dashboard}
         alertCount={alertCount}
         onAddTransaction={() => setIsQuickTransactionOpen(true)}
+        headerStatus={<UpdateStatusCard />}
       >
         {content}
       </MobileCarteiraHome>
@@ -206,7 +210,7 @@ function MobileDashboardSummary({ dashboard }: { dashboard: DashboardData }) {
 
   return (
     <section aria-label="Resumo da carteira" className="space-y-3">
-      <div className="rounded-2xl bg-[#1C1C1C] p-4">
+      <div data-tour="home-balance" className="rounded-2xl bg-[#1C1C1C] p-4">
         <div className="flex min-w-0 items-center justify-between gap-2">
           <h2 className="flex min-w-0 items-center gap-2 text-sm text-[#B8B8B8]">
             <Wallet className="h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
@@ -223,7 +227,7 @@ function MobileDashboardSummary({ dashboard }: { dashboard: DashboardData }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 items-start gap-4 rounded-2xl bg-[#191919] p-4">
+      <div data-tour="home-profit" className="grid grid-cols-2 items-start gap-4 rounded-2xl bg-[#191919] p-4">
         <div className="min-w-0">
           <h2 className="flex min-h-9 items-center text-xs text-[#B8B8B8]">Lucro atual</h2>
           <p className={`mt-1 [overflow-wrap:anywhere] text-[clamp(0.95rem,4.3vw,1.25rem)] font-medium leading-tight tabular-nums ${profitColor}`}>

@@ -51,6 +51,7 @@ export function WalletsPage() {
           </p>
         </div>
         <button
+          data-tour="wallet-create"
           type="button"
           onClick={openCreate}
           className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-zinc-950 transition-[transform,background-color] duration-200 hover:bg-zinc-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nf-purple"

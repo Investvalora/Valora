@@ -222,7 +222,7 @@ function AssetDetailHero({
   const badgeBg = color + "29"; // ~16% opacity hex
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div data-tour="asset-hero" className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
       {/* Breadcrumb */}
       {showBreadcrumb && (
         <div className="text-xs text-[#8f8f8f] flex items-center gap-1 mb-1">
@@ -268,7 +268,7 @@ function AssetDetailHero({
         </div>
 
         {/* Cotação + variação */}
-        <div className="flex flex-col gap-0.5 md:ml-6">
+        <div data-tour="asset-quote" className="flex flex-col gap-0.5 md:ml-6">
           <span className="text-[26px] font-semibold text-white tabular-nums">
             {currentPrice != null ? fmtMoney(currentPrice, currency) : MISSING}
           </span>
@@ -290,11 +290,13 @@ function AssetDetailHero({
             <button
               type="button"
               onClick={onTransaction}
+              data-tour="asset-transaction"
               className="min-h-10 rounded-full bg-[#393939] px-3 py-2 text-[13px] font-medium text-white/90 transition-colors hover:bg-[#444] hover:text-white sm:px-4 sm:text-sm"
             >
               + Lançamento do ativo
             </button>
             <button
+              data-tour="asset-alert"
               type="button"
               onClick={onAlert}
               className="min-h-10 shrink-0 rounded-full border border-white/15 px-3 py-2 text-[13px] font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white sm:px-4 sm:text-sm"
@@ -1646,6 +1648,7 @@ function VisaoGeral({
       {/* Gráfico + Resultado — desktop: 2 colunas; mobile: stack */}
       <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-4">
         {/* Gráfico */}
+        <div data-tour="price-history">
         <PanelCard padding="p-4 md:p-6">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="text-sm font-semibold text-white">
@@ -1688,6 +1691,7 @@ function VisaoGeral({
           )}
         </PanelCard>
 
+        </div>
         {/* Resultado da posição */}
         <AssetPositionResult
           valorInvestido={valorInvestido}

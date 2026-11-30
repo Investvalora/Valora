@@ -8,6 +8,7 @@ import { AppErrorBoundary } from './shared/components/AppErrorBoundary'
 import { TitleUpdater } from './shared/components/TitleUpdater'
 import { ActivityFeedback } from './shared/components/ActivityFeedback'
 import { useMotionInput } from './shared/hooks/useMotionInput'
+import { FirstAccessTourProvider } from './modules/onboarding/FirstAccessTourProvider'
 
 function App() {
   useMotionInput()
@@ -16,7 +17,9 @@ function App() {
       <BrowserRouter>
         <TitleUpdater />
         <AuthProvider>
-          <AppRoutes />
+          <FirstAccessTourProvider>
+            <AppRoutes />
+          </FirstAccessTourProvider>
           <ActivityFeedback />
           <SessionRecovery />
         </AuthProvider>

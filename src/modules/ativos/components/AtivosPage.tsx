@@ -45,7 +45,7 @@ export function AtivosPage() {
             <div className={`shrink-0 overflow-hidden transition-[max-width,opacity,filter,transform] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${searchOpen ? 'max-w-0 translate-x-2 opacity-0 blur-sm pointer-events-none md:max-w-40 md:translate-x-0 md:opacity-100 md:blur-none md:pointer-events-auto' : 'max-w-40 translate-x-0 opacity-100 blur-none'}`}><FavoritesList /></div>
           </div>
         </div>
-        <SubTabBar tabs={tabs} mobileVariant="segmented" />
+        <div data-tour="asset-tabs"><SubTabBar tabs={tabs} mobileVariant="segmented" /></div>
       </div>
 
       {/* ── Conteúdo scrollável — pb absorve a nav mobile ── */}

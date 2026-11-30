@@ -592,7 +592,7 @@ export function AlertsPage() {
   const hasActiveFilters = activeFilters.size > 0
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pb-8 sm:px-6 lg:px-8 md:pt-4">
+    <div data-tour="alerts-overview" className="mx-auto max-w-4xl px-4 pb-8 sm:px-6 lg:px-8 md:pt-4">
 
       {/* ── cabeçote */}
       <div ref={mobileHeaderRef} className={`fixed inset-x-0 top-0 z-40 border-b bg-[#131313] pb-3 pt-[calc(env(safe-area-inset-top)+1.5rem)] transition-colors duration-200 md:static md:mb-6 md:border-0 md:bg-transparent md:pb-0 md:pt-0 ${hasScrolled ? 'border-white/[0.10]' : 'border-transparent'}`}>
@@ -612,7 +612,7 @@ export function AlertsPage() {
               <Settings className="h-4 w-4" aria-hidden="true" />
               Regras
             </button>
-            <button type="button" onClick={openForm}
+            <button data-tour="alerts-create" type="button" onClick={openForm}
               className="flex min-h-11 items-center gap-1.5 rounded-full bg-nf-blue/20 px-3 py-2.5 text-sm font-medium text-nf-blue transition-colors hover:bg-nf-blue/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nf-blue/50"
             >
               <Plus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
@@ -637,7 +637,7 @@ export function AlertsPage() {
               <Settings className="h-3.5 w-3.5" aria-hidden="true" />
               Gerenciar regras
             </button>
-            <button type="button" onClick={openForm}
+            <button data-tour="alerts-create" type="button" onClick={openForm}
               className="flex items-center gap-1.5 rounded-lg border border-nf-blue/30 bg-nf-blue/10 px-3.5 py-2 text-[13px] font-medium text-nf-blue transition-colors hover:bg-nf-blue/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-nf-blue/50"
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />

@@ -101,6 +101,12 @@ export function SidebarNovo({
           <NavLink
             key={item.path}
             to={item.path}
+            data-tour={
+              item.path === '/ativos' ? 'nav-assets' :
+              item.path === '/carteiras' ? 'nav-wallets' :
+              item.path === '/desempenho' ? 'nav-performance' :
+              undefined
+            }
             className={({ isActive }) => `
               group/item relative flex items-center rounded-xl py-2.5
               text-[14px] font-medium

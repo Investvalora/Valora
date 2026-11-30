@@ -47,7 +47,7 @@ export function FavoriteButton({ ticker }: { ticker: string }) {
   }
 
   if (isError) return <button type="button" onClick={() => refetch()} className="min-h-11 text-sm text-nf-pink">Tentar carregar favoritos</button>
-  return <div>
+  return <div data-tour="asset-favorite">
     <button type="button" aria-pressed={displayFavorite} aria-label={`${displayFavorite ? 'Remover' : 'Adicionar'} ${ticker} ${displayFavorite ? 'dos' : 'aos'} favoritos`}
       aria-busy={isPending || mutation.isPending} disabled={!signedIn || isPending || mutation.isPending}
       onClick={toggleFavorite}

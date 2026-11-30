@@ -24,7 +24,7 @@ export function DesempenhoPage() {
       </div>
 
       {/* ── Conteúdo scrollável — pb absorve a nav mobile ── */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-[calc(4rem+env(safe-area-inset-bottom))] md:px-0 md:pb-10">
+      <div data-tour="performance-content" className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-[calc(4rem+env(safe-area-inset-bottom))] md:px-0 md:pb-10">
         <MotionRegion><Outlet /></MotionRegion>
       </div>
     </div>

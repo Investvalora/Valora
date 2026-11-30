@@ -12,6 +12,7 @@ type KpiCardProps = {
   arrowUp?: boolean
   className?: string
   helpTopic?: HelpTopic
+  tourTarget?: string
 }
 
 export function KpiCard({
@@ -23,10 +24,12 @@ export function KpiCard({
   arrowUp,
   className = '',
   helpTopic,
+  tourTarget,
 }: KpiCardProps) {
   const needsWideCard = [value, ...(sub?.map(item => item.value) ?? [])].some(text => text.length > 16)
   return (
     <div
+      data-tour={tourTarget}
       className={`
         flex min-w-0 flex-1 flex-col gap-2 rounded-xl
         border border-white/[0.08]

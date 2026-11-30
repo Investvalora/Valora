@@ -10,6 +10,7 @@ import { PublicInfoPage } from './modules/public/components/PublicInfoPage'
 import { RouteLoadingFallback as LoadingFallback } from './shared/components/RouteLoadingFallback'
 import { useAuth } from './modules/auth/hooks/useAuth'
 import { shouldShowFirstAccess } from './modules/onboarding/firstAccess'
+import { useFirstAccessTour } from './modules/onboarding/useFirstAccessTour'
 
 // Páginas menos frequentes são carregadas somente ao acessar a rota.
 // A proteção de acesso continua imediata; o shell só é pedido após autenticar.
@@ -55,8 +56,9 @@ const ScoreRulePage  = lazy(() => import('./modules/score/components/ScoreRulePa
 
 function AppEntryRoute() {
   const { user } = useAuth()
+  const { active } = useFirstAccessTour()
   const { pathname } = useLocation()
-  if (['/', '/inicio', '/inicio/'].includes(pathname) && shouldShowFirstAccess(user)) {
+  if (!active && ['/', '/inicio', '/inicio/'].includes(pathname) && shouldShowFirstAccess(user)) {
     return <Navigate to="/boas-vindas" replace />
   }
   return <AppShellNovo />

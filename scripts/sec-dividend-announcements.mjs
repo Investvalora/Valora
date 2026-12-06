@@ -32,14 +32,16 @@ export async function collectSecDividends({endpoint,token,request=fetch,discover
     return r.json()
   }
   let claimed
-  try {
-    claimed=await call({mode:'claim_sec'})
-  } catch(error) {
-    const transientStatus=error instanceof Error && /^sec_collector_http_5\d\d$/.test(error.message)
-    const transientNetwork=error instanceof TypeError || error instanceof Error && ['AbortError','TimeoutError'].includes(error.name)
-    if(!transientStatus&&!transientNetwork)throw error
-    await wait(1000)
-    claimed=await call({mode:'claim_sec'})
+  for(let attempt=0;;attempt++) {
+    try {
+      claimed=await call({mode:'claim_sec'})
+      break
+    } catch(error) {
+      const transientStatus=error instanceof Error && /^sec_collector_http_5\d\d$/.test(error.message)
+      const transientNetwork=error instanceof TypeError || error instanceof Error && ['AbortError','TimeoutError'].includes(error.name)
+      if((!transientStatus&&!transientNetwork)||attempt>=2)throw error
+      await wait(1000*(attempt+1))
+    }
   }
   const {tasks}=claimed
   if(!Array.isArray(tasks) || tasks.length>1)throw new Error('sec_invalid_batch')

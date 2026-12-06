@@ -48,3 +48,30 @@ it('drains real collector adapters with unique leases and no paid-provider reque
   expect(modes.filter(mode => mode === 'claim_sec')).toHaveLength(5)
   expect(modes).not.toContain('providers')
 })
+
+it('retries one transient SEC claim failure before collecting a batch', async () => {
+  const endpoint = 'https://zawjqzekqfnmvwglahnk.supabase.co/functions/v1/sync-international-announcements'
+  const request = vi.fn()
+    .mockRejectedValueOnce(new Error('sec_collector_http_503'))
+    .mockResolvedValueOnce(Response.json({ tasks: [] }))
+  const result = await collectSecDividends({
+    endpoint,
+    token: 'local-fixture',
+    request,
+    wait: async () => {},
+  })
+  expect(result).toMatchObject({ provider: 'sec', results: [], failed: 0 })
+  expect(request).toHaveBeenCalledTimes(2)
+})
+
+it('does not retry a non-transient SEC claim response', async () => {
+  const endpoint = 'https://zawjqzekqfnmvwglahnk.supabase.co/functions/v1/sync-international-announcements'
+  const request = vi.fn().mockResolvedValue(Response.json({ error: 'invalid_request' }, { status: 400 }))
+  await expect(collectSecDividends({
+    endpoint,
+    token: 'local-fixture',
+    request,
+    wait: async () => {},
+  })).rejects.toThrow('sec_collector_http_400')
+  expect(request).toHaveBeenCalledTimes(1)
+})

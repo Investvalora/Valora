@@ -40,6 +40,14 @@ it('isolates collector exceptions and never logs upstream bodies or credentials'
   expect(JSON.stringify(report.mock.calls)).not.toContain('secret-upstream-body')
 })
 
+it('preserves safe collector error codes for diagnosis', async () => {
+  const primary = vi.fn(async () => { throw new Error('sec_collector_http_503') })
+  const sec = vi.fn(async () => empty())
+  const report = vi.fn()
+  await drainPublicAnnouncementQueues({ primary, sec, report })
+  expect(report).toHaveBeenCalledWith(expect.objectContaining({ error: 'sec_collector_http_503' }))
+})
+
 it('lets in-flight work finish but starts no more batches after the deadline', async () => {
   let time = 0
   const primary = vi.fn(async () => { time += 120001; return work() })

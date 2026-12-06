@@ -24,14 +24,24 @@ export async function discoverSecDividends(ticker,asOf,read=publicText) {
   return {cik:identity.cik,events,inspected:discovery.filings.length,truncated:discovery.truncated,unsupported}
 }
 
-export async function collectSecDividends({endpoint,token,request=fetch,discover=discoverSecDividends}) {
+export async function collectSecDividends({endpoint,token,request=fetch,discover=discoverSecDividends,wait=milliseconds=>new Promise(resolve=>setTimeout(resolve,milliseconds))}) {
   if(endpoint!=='https://zawjqzekqfnmvwglahnk.supabase.co/functions/v1/sync-international-announcements' || !token)throw new Error('sec_collector_configuration_missing')
   async function call(body) {
     const r=await request(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)})
     if(!r.ok)throw new Error(`sec_collector_http_${r.status}`)
     return r.json()
   }
-  const {tasks}=await call({mode:'claim_sec'})
+  let claimed
+  try {
+    claimed=await call({mode:'claim_sec'})
+  } catch(error) {
+    const transientStatus=error instanceof Error && /^sec_collector_http_5\d\d$/.test(error.message)
+    const transientNetwork=error instanceof TypeError || error instanceof Error && ['AbortError','TimeoutError'].includes(error.name)
+    if(!transientStatus&&!transientNetwork)throw error
+    await wait(1000)
+    claimed=await call({mode:'claim_sec'})
+  }
+  const {tasks}=claimed
   if(!Array.isArray(tasks) || tasks.length>1)throw new Error('sec_invalid_batch')
   const results=[]
   for(const task of tasks) {

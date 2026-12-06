@@ -17,8 +17,10 @@ export async function drainPublicAnnouncementQueues({ primary, sec, now = Date.n
       try {
         result = await queue.collect()
         if (!Array.isArray(result.results) || !Number.isInteger(result.failed) || result.failed < 0) throw new Error('invalid_batch_result')
-      } catch {
-        result = { results: [], failed: 1, error: 'public_collector_failed' }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : ''
+        const safeError = /^(?:sec|collector)_[a-z0-9_]{1,60}$/.test(message) ? message : 'public_collector_failed'
+        result = { results: [], failed: 1, error: safeError }
       }
       const batch = { queue: queue.name, round: round + 1, ...result }
       batches.push(batch)

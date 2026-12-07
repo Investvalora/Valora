@@ -39,8 +39,8 @@ export async function collectSecDividends({endpoint,token,request=fetch,discover
     } catch(error) {
       const transientStatus=error instanceof Error && /^sec_collector_http_5\d\d$/.test(error.message)
       const transientNetwork=error instanceof TypeError || error instanceof Error && ['AbortError','TimeoutError'].includes(error.name)
-      if((!transientStatus&&!transientNetwork)||attempt>=2)throw error
-      await wait(1000*(attempt+1))
+      if((!transientStatus&&!transientNetwork)||attempt>=4)throw error
+      await wait(1000*2**attempt)
     }
   }
   const {tasks}=claimed

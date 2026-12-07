@@ -54,6 +54,8 @@ it('retries transient SEC claim failures before collecting a batch', async () =>
   const request = vi.fn()
     .mockRejectedValueOnce(new Error('sec_collector_http_503'))
     .mockRejectedValueOnce(new Error('sec_collector_http_503'))
+    .mockRejectedValueOnce(new Error('sec_collector_http_503'))
+    .mockRejectedValueOnce(new Error('sec_collector_http_503'))
     .mockResolvedValueOnce(Response.json({ tasks: [] }))
   const delays: number[] = []
   const result = await collectSecDividends({
@@ -63,8 +65,8 @@ it('retries transient SEC claim failures before collecting a batch', async () =>
     wait: async (milliseconds: number) => { delays.push(milliseconds) },
   })
   expect(result).toMatchObject({ provider: 'sec', results: [], failed: 0 })
-  expect(request).toHaveBeenCalledTimes(3)
-  expect(delays).toEqual([1000, 2000])
+  expect(request).toHaveBeenCalledTimes(5)
+  expect(delays).toEqual([1000, 2000, 4000, 8000])
 })
 
 it('does not retry a non-transient SEC claim response', async () => {

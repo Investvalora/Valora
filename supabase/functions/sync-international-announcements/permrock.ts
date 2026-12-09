@@ -35,8 +35,9 @@ export function permrockCalendar(html:string,asOf:string) {
   for(const block of text.split(/PermRock Royalty TRUST \d{4} CALENDAR/).slice(1)) {
     for(const m of block.matchAll(/(?:January|February|March|April|May|June|July|August|September|October|November|December) (\d{2}-\d{2}-\d{4}) \*\* (\d{2}-\d{2}-\d{4}) (\d{2}-\d{2}-\d{4}) \$\s*(\d+(?:\.\d{1,8})?)/g)) {
       const declared=us(m[1]),ex_date=us(m[2]),payment_date=us(m[3]);if(declared>asOf||ex_date<'2024-05-28')continue
-      if(result.has(declared))throw new Error('issuer_ambiguous_calendar')
-      result.set(declared,{ex_date,payment_date,value:Number(m[4])})
+      const value=Number(m[4]),previous=result.get(declared)
+      if(previous && (previous.ex_date!==ex_date || previous.payment_date!==payment_date || previous.value!==value))throw new Error('issuer_ambiguous_calendar')
+      result.set(declared,{ex_date,payment_date,value})
     }
   }
   return result

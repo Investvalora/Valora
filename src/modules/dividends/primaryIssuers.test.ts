@@ -19,6 +19,12 @@ it('does not silently use record as ex when the primary calendar is missing',()=
  expect(()=>permrockAnnouncement(pdf,link,new Map(),asOf)).toThrow('calendar_conflict')
  expect(()=>permrockCalendar(calendar.replace('Ex-Div / Record Date','Record Date'),asOf)).toThrow('evidence_missing')
 })
+it('accepts identical calendar copies and rejects conflicting copies',()=>{
+ expect([...permrockCalendar(calendar+calendar,asOf)]).toEqual([...permrockCalendar(calendar,asOf)])
+ for(const copy of [calendar.replace('09-30-2026','09-29-2026'),calendar.replace('10-15-2026','10-16-2026'),calendar.replace('0.019624','0.019625')]) {
+  expect(()=>permrockCalendar(calendar+copy,asOf)).toThrow('issuer_ambiguous_calendar')
+ }
+})
 it('recognizes observed PDF word splits without changing the financial value',()=>{
  expect(permrockAnnouncement(pdf.replace('payable on','payable o n').replace('amount','am ount'),link,permrockCalendar(calendar,asOf),asOf).value_per_share).toBe(0.0196242)
 })

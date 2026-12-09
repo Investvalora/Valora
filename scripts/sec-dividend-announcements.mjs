@@ -28,29 +28,29 @@ export async function collectSecDividends({endpoint,token,request=fetch,discover
   if(endpoint!=='https://zawjqzekqfnmvwglahnk.supabase.co/functions/v1/sync-international-announcements' || !token)throw new Error('sec_collector_configuration_missing')
   async function call(body) {
     const r=await request(endpoint,{method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify(body)})
-    if(!r.ok)throw new Error(`sec_collector_http_${r.status}`)
+    if(!r.ok)throw new Error(`sec_collector_${body.mode}_http_${r.status}`)
     return r.json()
   }
-  let claimed
-  for(let attempt=0;;attempt++) {
-    try {
-      claimed=await call({mode:'claim_sec'})
-      break
-    } catch(error) {
-      const transientStatus=error instanceof Error && /^sec_collector_http_5\d\d$/.test(error.message)
-      const transientNetwork=error instanceof TypeError || error instanceof Error && ['AbortError','TimeoutError'].includes(error.name)
-      if((!transientStatus&&!transientNetwork)||attempt>=4)throw error
-      await wait(1000*2**attempt)
+  async function callWithRetry(body) {
+    for(let attempt=0;;attempt++) {
+      try { return await call(body) }
+      catch(error) {
+        const transientStatus=error instanceof Error && /^sec_collector_(claim_sec|finish_sec)_http_5\d\d$/.test(error.message)
+        const transientNetwork=error instanceof TypeError || (error instanceof Error || error instanceof DOMException) && ['AbortError','TimeoutError'].includes(error.name)
+        if(!transientStatus && !transientNetwork)throw error
+        if(attempt>=4)throw transientNetwork ? new Error(`sec_collector_${body.mode}_network_failed`) : error
+        await wait(1000*2**attempt)
+      }
     }
   }
-  const {tasks}=claimed
+  const {tasks}=await callWithRetry({mode:'claim_sec'})
   if(!Array.isArray(tasks) || tasks.length>1)throw new Error('sec_invalid_batch')
   const results=[]
   for(const task of tasks) {
     let data={cik:null,events:[],inspected:0,truncated:false,unsupported:0},error=null
     try{data=await discover(task.ticker,new Date().toISOString().slice(0,10))}
     catch(e){error=e instanceof Error && /^sec_[a-z0-9_]{1,60}$/.test(e.message)?e.message:'sec_source_unavailable'}
-    const stored=await call({mode:'finish_sec',ticker:task.ticker,claim_token:task.claim_token,cik:data.cik,events:data.events,error,inspected:data.inspected,partial:data.truncated||data.unsupported>0})
+    const stored=await callWithRetry({mode:'finish_sec',ticker:task.ticker,claim_token:task.claim_token,cik:data.cik,events:data.events,error,inspected:data.inspected,partial:data.truncated||data.unsupported>0})
     results.push({ticker:task.ticker,events:data.events.length,inspected:data.inspected,...stored})
   }
   return {provider:'sec',results,failed:results.filter(r=>r.error && !['sec_identity_unavailable','sec_partial_coverage'].includes(r.error)).length}

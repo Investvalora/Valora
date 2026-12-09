@@ -52,10 +52,10 @@ it('drains real collector adapters with unique leases and no paid-provider reque
 it('retries transient SEC claim failures before collecting a batch', async () => {
   const endpoint = 'https://zawjqzekqfnmvwglahnk.supabase.co/functions/v1/sync-international-announcements'
   const request = vi.fn()
-    .mockRejectedValueOnce(new Error('sec_collector_http_503'))
-    .mockRejectedValueOnce(new Error('sec_collector_http_503'))
-    .mockRejectedValueOnce(new Error('sec_collector_http_503'))
-    .mockRejectedValueOnce(new Error('sec_collector_http_503'))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
     .mockResolvedValueOnce(Response.json({ tasks: [] }))
   const delays: number[] = []
   const result = await collectSecDividends({
@@ -77,6 +77,25 @@ it('does not retry a non-transient SEC claim response', async () => {
     token: 'local-fixture',
     request,
     wait: async () => {},
-  })).rejects.toThrow('sec_collector_http_400')
+  })).rejects.toThrow('sec_collector_claim_sec_http_400')
   expect(request).toHaveBeenCalledTimes(1)
+})
+
+it('retries a transient SEC completion with the same lease and result', async () => {
+  const endpoint = 'https://zawjqzekqfnmvwglahnk.supabase.co/functions/v1/sync-international-announcements'
+  const request = vi.fn()
+    .mockResolvedValueOnce(Response.json({ tasks: [{ ticker: 'WMT', claim_token: 'sec-lease' }] }))
+    .mockResolvedValueOnce(new Response(null, { status: 503 }))
+    .mockRejectedValueOnce(new DOMException('Timed out', 'TimeoutError'))
+    .mockResolvedValueOnce(Response.json({ saved: 1, conflicts: 0, error: null }))
+  const discover = vi.fn(async () => ({ cik: '0000000001', events: [{}], inspected: 1, truncated: false, unsupported: 0 }))
+  const result = await collectSecDividends({ endpoint, token: 'local-fixture', request, discover, wait: async () => {} })
+
+  const [claim, ...completions] = request.mock.calls.map(([, init]) => init.body)
+  expect(JSON.parse(claim)).toEqual({ mode: 'claim_sec' })
+  expect(completions).toHaveLength(3)
+  expect(new Set(completions).size).toBe(1)
+  expect(JSON.parse(completions[0])).toMatchObject({ mode: 'finish_sec', ticker: 'WMT', claim_token: 'sec-lease' })
+  expect(discover).toHaveBeenCalledTimes(1)
+  expect(result).toMatchObject({ failed: 0, results: [{ ticker: 'WMT', saved: 1 }] })
 })

@@ -51,7 +51,7 @@ it('claims SEC tasks through the same identity without exposing queue metadata',
 })
 it('stores SEC discovery separately from eligible dividends',async()=>{
  const r=await invoke({mode:'finish_sec',ticker:'AAPL',claim_token:'11111111-1111-4111-8111-111111111111',cik:'0000320193',events:[],error:null,inspected:1,partial:false})
- expect(r.status).toBe(200);expect(fetchMock.mock.calls[0][0]).toContain('/finish_sec_dividends')
+ expect(r.status).toBe(200);expect(fetchMock.mock.calls[0][0]).toContain('/complete_sec_dividends')
 })
 it.each([{cik:'bad',inspected:1,partial:false},{cik:'0000320193',inspected:5,partial:false},{cik:'0000320193',inspected:1,partial:'false'}])('rejects unbounded SEC metadata %j',async fields=>{
  expect((await invoke({mode:'finish_sec',ticker:'AAPL',claim_token:'11111111-1111-4111-8111-111111111111',events:[],error:null,...fields})).status).toBe(400);expect(fetchMock).not.toHaveBeenCalled()
